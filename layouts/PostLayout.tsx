@@ -103,16 +103,17 @@ export default function PostLayout({ content, next, prev, devlogs = [], children
                     ))}
                   </div>
                 )}
-                {devlogs.length > 0 && (
-                  <div className="mt-4">
-                    <DevlogButton entries={devlogs} />
-                  </div>
-                )}
               </div>
             </div>
           </header>
-          <div className="prose prose-neutral dark:prose-invert max-w-none pt-10 pb-8">
-            {children}
+          <div className="pt-10 pb-8">
+            {/* Top right of the body, away from the tags so it reads as an action, not a tag */}
+            {devlogs.length > 0 && (
+              <div className="-mt-4 mb-6 flex justify-end">
+                <DevlogButton entries={devlogs} />
+              </div>
+            )}
+            <div className="prose prose-neutral dark:prose-invert max-w-none">{children}</div>
           </div>
           <div className="pt-6 pb-6 text-sm text-gray-700 dark:text-gray-300">
             <Link href={editUrl(filePath)}>GitHub에서 보기</Link>

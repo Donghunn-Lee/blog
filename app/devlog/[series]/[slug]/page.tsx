@@ -43,7 +43,7 @@ export default async function DevlogEntryPage(props: {
           className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
           aria-label={`${seriesTitle} 개발 일지 목록으로`}
         >
-          &larr; {seriesTitle} 개발 일지
+          &larr; {seriesTitle} 개발 일지 목록
         </Link>
         {entry.post && (
           <Link
