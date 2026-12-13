@@ -8,6 +8,7 @@ import siteMetadata from '@/data/siteMetadata'
 import seriesData, { getPostNumber } from '@/data/seriesData'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import SeriesLine from '@/components/SeriesLine'
+import DevlogButton, { type DevlogEntry } from '@/components/DevlogButton'
 
 const editUrl = (path) => `${siteMetadata.siteRepo}/blob/main/data/${path}`
 const navTitle = ({ path, title }: { path: string; title: string }) => {
@@ -29,6 +30,8 @@ interface LayoutProps {
   authorDetails: CoreContent<Authors>[]
   next?: NavPost
   prev?: NavPost
+  // Dev log entries of this post's session, shown behind a button under the tags
+  devlogs?: DevlogEntry[]
   children: ReactNode
 }
 
@@ -66,7 +69,7 @@ function PrevNext({
   )
 }
 
-export default function PostLayout({ content, next, prev, children }: LayoutProps) {
+export default function PostLayout({ content, next, prev, devlogs = [], children }: LayoutProps) {
   const { filePath, path, date, title, tags, series } = content
   const basePath = path.split('/')[0]
   const seriesTitle = seriesData.find((s) => s.slug === series)?.title
@@ -98,6 +101,11 @@ export default function PostLayout({ content, next, prev, children }: LayoutProp
                     {tags.map((tag) => (
                       <Tag key={tag} text={tag} />
                     ))}
+                  </div>
+                )}
+                {devlogs.length > 0 && (
+                  <div className="mt-4">
+                    <DevlogButton entries={devlogs} />
                   </div>
                 )}
               </div>

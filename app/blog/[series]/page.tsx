@@ -1,6 +1,6 @@
 import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer'
 import ListLayout from '@/layouts/ListLayoutWithTags'
-import { allBlogs } from 'contentlayer/generated'
+import { allBlogs, allDevlogs } from 'contentlayer/generated'
 import seriesData from '@/data/seriesData'
 import { genPageMetadata } from 'app/seo'
 import { Metadata } from 'next'
@@ -53,6 +53,9 @@ export default async function SeriesPage(props: { params: Promise<{ series: stri
       title={series.title}
       description={series.description}
       links={series.links}
+      devlogHref={
+        allDevlogs.some((d) => d.series === series.slug) ? `/devlog/${series.slug}` : undefined
+      }
     />
   )
 }

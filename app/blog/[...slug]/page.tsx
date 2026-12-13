@@ -4,12 +4,12 @@ import 'katex/dist/katex.css'
 import { components } from '@/components/MDXComponents'
 import { MDXLayoutRenderer } from 'pliny/mdx-components'
 import { sortPosts, coreContent, allCoreContent } from 'pliny/utils/contentlayer'
-import { allBlogs, allAuthors } from 'contentlayer/generated'
+import { allBlogs, allAuthors, allDevlogs } from 'contentlayer/generated'
 import type { Authors, Blog } from 'contentlayer/generated'
 import PostLayout from '@/layouts/PostLayout'
 import { Metadata } from 'next'
 import siteMetadata from '@/data/siteMetadata'
-import { getFullTitle } from '@/data/seriesData'
+import { getFullTitle, getPostNumber } from '@/data/seriesData'
 import { notFound } from 'next/navigation'
 
 export async function generateMetadata(props: {
@@ -90,6 +90,18 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     return coreContent(authorResults as Authors)
   })
   const mainContent = coreContent(post)
+  // Dev log entries whose `post` is this post's number, e.g. three for slatekr/196
+  const postNumber = getPostNumber(post.slug)
+  const devlogs = allDevlogs
+    .filter((d) => d.series === post.series && !!postNumber && d.post === postNumber)
+    .sort((a, b) => a.order - b.order)
+    .map(({ series, slug, label, body }) => ({
+      series,
+      slug,
+      label,
+      html: body.html,
+      raw: body.raw,
+    }))
   const jsonLd = post.structuredData
   jsonLd['author'] = authorDetails.map((author) => {
     return {
@@ -104,7 +116,13 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <PostLayout content={mainContent} authorDetails={authorDetails} next={next} prev={prev}>
+      <PostLayout
+        content={mainContent}
+        authorDetails={authorDetails}
+        next={next}
+        prev={prev}
+        devlogs={devlogs}
+      >
         <MDXLayoutRenderer code={post.body.code} components={components} toc={post.toc} />
       </PostLayout>
     </>

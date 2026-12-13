@@ -169,9 +169,41 @@ export const Authors = defineDocumentType(() => ({
   computedFields,
 }))
 
+// Dev log entries split from the public drafts. Plain markdown, not MDX: the bodies are full of {…} and <…>
+export const Devlog = defineDocumentType(() => ({
+  name: 'Devlog',
+  filePathPattern: 'devlog/**/*.md',
+  contentType: 'markdown',
+  fields: {
+    title: { type: 'string', required: true },
+    date: { type: 'date', required: true },
+    // Display form, e.g. "2026-04-26 ~ 04-27"
+    dateText: { type: 'string', required: true },
+    // "#045", "초기", "번외", "세션 외", "#196 번외-1"
+    label: { type: 'string', required: true },
+    order: { type: 'number', required: true },
+    // File name of the matching blog post in data/blog/<series>/, if any
+    post: { type: 'string' },
+  },
+  computedFields: {
+    series: {
+      type: 'string',
+      resolve: (doc) => doc._raw.flattenedPath.split('/')[1],
+    },
+    slug: {
+      type: 'string',
+      resolve: (doc) => doc._raw.flattenedPath.split('/').slice(2).join('/'),
+    },
+  },
+}))
+
 export default makeSource({
   contentDirPath: 'data',
-  documentTypes: [Blog, Authors],
+  documentTypes: [Blog, Authors, Devlog],
+  // Devlog bodies: tables need gfm; singleTilde off so "#188 ~ #191" is not struck through
+  markdown: {
+    remarkPlugins: [[remarkGfm, { singleTilde: false }]],
+  },
   mdx: {
     cwd: process.cwd(),
     remarkPlugins: [

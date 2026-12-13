@@ -20,6 +20,8 @@ interface ListLayoutProps {
   description?: string
   // Series pages only: "Live · GitHub" under the description
   links?: SeriesLinks
+  // Series pages with dev logs: "개발 일지" added to that line
+  devlogHref?: string
   initialDisplayPosts?: CoreContent<Blog>[]
   pagination?: PaginationProps
 }
@@ -74,6 +76,7 @@ export default function ListLayoutWithTags({
   title,
   description,
   links,
+  devlogHref,
   initialDisplayPosts = [],
   pagination,
 }: ListLayoutProps) {
@@ -87,6 +90,7 @@ export default function ListLayoutWithTags({
   const externalLinks = [
     { title: 'Live', href: links?.live },
     { title: 'GitHub', href: links?.github },
+    { title: '개발 일지', href: devlogHref },
   ].filter((link): link is { title: string; href: string } => !!link.href)
   // The sidebar is hidden below sm, so the same list runs as one scrollable row under the title
   const seriesNav = [
